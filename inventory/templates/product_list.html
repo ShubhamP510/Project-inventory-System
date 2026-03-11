@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+background:linear-gradient(135deg,#1d2671,#c33764);
+min-height:100vh;
+}
+
+/* Page Title */
+
+.page-title{
+color:white;
+font-weight:600;
+}
+
+/* Top Buttons */
+
+.top-buttons a{
+margin-right:10px;
+}
+
+/* Card */
+
+.glass-card{
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(15px);
+border-radius:15px;
+padding:20px;
+box-shadow:0 8px 30px rgba(0,0,0,0.3);
+color:white;
+margin-bottom:25px;
+}
+
+/* Table */
+
+.table-container{
+background:white;
+border-radius:12px;
+padding:20px;
+box-shadow:0 5px 20px rgba(0,0,0,0.2);
+}
+
+.table-hover tbody tr:hover{
+background:#f2f2f2;
+}
+
+/* Product Image */
+
+.product-img{
+width:60px;
+height:60px;
+object-fit:cover;
+border-radius:8px;
+}
+
+/* Buttons */
+
+.btn-gradient{
+background:linear-gradient(45deg,#ff6a00,#ee0979);
+color:white;
+border:none;
+}
+
+.btn-gradient:hover{
+opacity:0.9;
+}
+
+/* Low Stock */
+
+.low-stock{
+background:#ff4d4d;
+color:white;
+padding:4px 8px;
+border-radius:5px;
+font-size:12px;
+}
+
+/* Pagination */
+
+.pagination .page-link{
+border-radius:8px;
+margin:3px;
+}
+
+</style>
+
+<div class="container mt-5">
+
+<h2 class="page-title mb-4">
+<i class="fa fa-box"></i> Inventory Management
+</h2>
+
+<!-- Top Buttons -->
+
+<div class="top-buttons mb-4">
+
+<a href="/" class="btn btn-info">
+<i class="fa fa-chart-line"></i> Dashboard
+</a>
+
+<a href="/add/" class="btn btn-success">
+<i class="fa fa-plus"></i> Add Product
+</a>
+
+<a href="/export/" class="btn btn-gradient">
+<i class="fa fa-file-csv"></i> Export CSV
+</a>
+
+</div>
+
+<!-- Search + Filter -->
+
+<div class="glass-card">
+
+<form method="GET">
+
+<div class="row">
+
+<div class="col-md-4">
+<input type="text" name="q" class="form-control" placeholder="Search Product">
+</div>
+
+<div class="col-md-4">
+
+<select name="category" class="form-control">
+
+<option value="">All Categories</option>
+
+{% for cat in categories %}
+<option value="{{cat}}">{{cat}}</option>
+{% endfor %}
+
+</select>
+
+</div>
+
+<div class="col-md-2">
+
+<button class="btn btn-primary">
+<i class="fa fa-search"></i> Search
+</button>
+
+</div>
+
+</div>
+
+</form>
+
+</div>
+
+<!-- Product Table -->
+
+<div class="table-container">
+
+<table class="table table-hover align-middle">
+
+<thead class="table-dark">
+
+<tr>
+<th>Image</th>
+<th>Name</th>
+<th>Category</th>
+<th>Quantity</th>
+<th>Price</th>
+<th>Action</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for product in page_obj %}
+
+<tr>
+
+<td>
+
+{% if product.image %}
+<img src="{{product.image.url}}" class="product-img">
+{% endif %}
+
+</td>
+
+<td>{{product.name}}</td>
+
+<td>
+<span class="badge bg-secondary">
+{{product.category}}
+</span>
+</td>
+
+<td>
+
+{% if product.quantity < 5 %}
+
+<span class="low-stock">
+Low Stock ({{product.quantity}})
+</span>
+
+{% else %}
+
+{{product.quantity}}
+
+{% endif %}
+
+</td>
+
+<td>
+₹ {{product.price}}
+</td>
+
+<td>
+
+{% if request.user.groups.all.0.name == "Admin" or request.user.groups.all.0.name == "Staff" %}
+
+<a href="/update/{{product.id}}" class="btn btn-warning btn-sm">
+<i class="fa fa-pen"></i>
+</a>
+
+{% endif %}
+
+{% if request.user.groups.all.0.name == "Admin" %}
+
+<a href="/delete/{{product.id}}" class="btn btn-danger btn-sm">
+<i class="fa fa-trash"></i>
+</a>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+<!-- Pagination -->
+
+<nav class="mt-4">
+
+<ul class="pagination justify-content-center">
+
+{% if page_obj.has_previous %}
+
+<li class="page-item">
+
+<a class="page-link"
+href="?page={{page_obj.previous_page_number}}">
+
+Previous
+
+</a>
+
+</li>
+
+{% endif %}
+
+<li class="page-item active">
+
+<a class="page-link">
+
+{{page_obj.number}}
+
+</a>
+
+</li>
+
+{% if page_obj.has_next %}
+
+<li class="page-item">
+
+<a class="page-link"
+href="?page={{page_obj.next_page_number}}">
+
+Next
+
+</a>
+
+</li>
+
+{% endif %}
+
+</ul>
+
+</nav>
+
+</div>
+
+{% endblock %}

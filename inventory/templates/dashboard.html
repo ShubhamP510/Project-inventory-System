@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+    body {
+        background: linear-gradient(135deg, #1d2671, #c33764);
+        min-height: 100vh;
+    }
+
+    /* Dashboard Title */
+
+    .dashboard-title {
+        color: white;
+        font-weight: 600;
+        margin-bottom: 30px;
+    }
+
+    /* Stat Cards */
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        border-radius: 15px;
+        padding: 25px;
+        color: white;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        transition: 0.3s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-card i {
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    /* Chart Cards */
+
+    .chart-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+    }
+
+    /* Table */
+
+    .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 30px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    }
+</style>
+
+<div class="container mt-5">
+
+    <h2 class="dashboard-title">
+        <i class="fa fa-chart-line"></i> Inventory Dashboard
+    </h2>
+
+    <div class="row g-4">
+
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <i class="fa fa-box"></i>
+                <h4>{{ total_products }}</h4>
+                <p>Total Products</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <i class="fa fa-list"></i>
+                <h4>{{ total_categories }}</h4>
+                <p>Categories</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <i class="fa fa-layer-group"></i>
+                <h4>{{ total_stock }}</h4>
+                <p>Total Stock</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <i class="fa fa-indian-rupee-sign"></i>
+                <h4>₹ {{ inventory_value }}</h4>
+                <p>Total Value</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Charts -->
+
+    <div class="row mt-4">
+
+        <div class="col-md-6">
+
+            <div class="chart-card">
+
+                <h5>Stock Quantity</h5>
+
+                <canvas id="stockChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="chart-card">
+
+                <h5>Category Distribution</h5>
+
+                <canvas id="categoryChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-12">
+
+            <div class="chart-card">
+
+                <h5>Inventory Stock Trend</h5>
+
+                <canvas id="trendChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Product Table -->
+
+    <div class="table-container">
+
+        <h4 class="mb-3">Recent Products</h4>
+
+        <table class="table table-striped">
+
+            <thead>
+
+                <tr>
+
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+
+                    <td>
+
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" width="50" height="50" style="border-radius:6px;">
+                        {% endif %}
+
+                    </td>
+
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.category }}</td>
+                    <td>{{ product.quantity }}</td>
+                    <td>₹ {{ product.price }}</td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block script %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        /* Bar Chart */
+
+        const stockCtx = document.getElementById("stockChart");
+
+        if (stockCtx) {
+
+            new Chart(stockCtx, {
+
+                type: "bar",
+
+                data: {
+                    labels: {{ chart_labels| safe }
+    },
+        datasets: [{
+            label: "Stock",
+            data: {{ chart_data| safe }},
+        backgroundColor: "#6366f1",
+        borderRadius: 10
+}]
+},
+
+        options: {
+        responsive: true,
+        plugins: { legend: { display: false } }
+    }
+
+});
+
+}
+
+    /* Doughnut Chart */
+
+    const categoryCtx = document.getElementById("categoryChart");
+
+    if (categoryCtx) {
+
+        new Chart(categoryCtx, {
+
+            type: "doughnut",
+
+            data: {
+                labels: {{ category_labels| safe }},
+    datasets: [{
+        data: {{ category_data| safe }},
+        backgroundColor: [
+        "#6366f1",
+        "#10b981",
+        "#f59e0b",
+        "#ef4444",
+        "#3b82f6"
+    ]
+}]
+},
+
+    options: {
+        cutout: "65%",
+            plugins: { legend: { position: "bottom" } }
+    }
+
+});
+
+}
+
+    /* Line Chart */
+
+    const trendCtx = document.getElementById("trendChart");
+
+    if (trendCtx) {
+
+        new Chart(trendCtx, {
+
+            type: "line",
+
+            data: {
+                labels: {{ chart_labels| safe }},
+    datasets: [{
+        label: "Stock Trend",
+        data: {{ chart_data| safe }},
+        borderColor: "#6366f1",
+        backgroundColor: "rgba(99,102,241,0.2)",
+        fill: true,
+        tension: 0.4
+}]
+},
+
+    options: {
+        responsive: true,
+            plugins: { legend: { display: false } }
+    }
+
+});
+
+}
+
+});
+
+</script>
+
+{% endblock %}

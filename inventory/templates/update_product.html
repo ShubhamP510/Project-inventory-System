@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Update Product</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+background:linear-gradient(135deg,#1d2671,#c33764);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* Glass Card */
+
+.update-card{
+width:450px;
+padding:30px;
+border-radius:20px;
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(15px);
+box-shadow:0 8px 30px rgba(0,0,0,0.3);
+color:white;
+}
+
+/* Title */
+
+.update-card h2{
+text-align:center;
+margin-bottom:25px;
+}
+
+/* Input Group */
+
+.input-group{
+position:relative;
+margin-bottom:18px;
+}
+
+/* Icons */
+
+.input-group i{
+position:absolute;
+top:50%;
+left:12px;
+transform:translateY(-50%);
+color:white;
+}
+
+/* Inputs */
+
+.input-group input{
+width:100%;
+padding:10px 10px 10px 40px;
+border:none;
+border-radius:10px;
+background:rgba(255,255,255,0.2);
+color:white;
+outline:none;
+transition:0.3s;
+}
+
+.input-group input:focus{
+background:rgba(255,255,255,0.3);
+box-shadow:0 0 10px rgba(255,255,255,0.6);
+}
+
+/* Image */
+
+.product-img{
+width:90px;
+height:90px;
+border-radius:10px;
+object-fit:cover;
+margin-bottom:10px;
+}
+
+/* Button */
+
+.btn-update{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+font-weight:600;
+background:linear-gradient(45deg,#ff6a00,#ee0979);
+color:white;
+transition:0.3s;
+}
+
+.btn-update:hover{
+transform:scale(1.05);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="update-card">
+
+<h2><i class="fa fa-pen"></i> Update Product</h2>
+
+<form method="POST" enctype="multipart/form-data">
+
+{% csrf_token %}
+
+<!-- Current Image -->
+
+{% if product.image %}
+<div class="text-center">
+<img src="{{product.image.url}}" class="product-img">
+</div>
+{% endif %}
+
+<!-- Product Name -->
+
+<div class="input-group">
+<i class="fa fa-tag"></i>
+<input type="text" name="name" value="{{product.name}}" placeholder="Product Name">
+</div>
+
+<!-- Category -->
+
+<div class="input-group">
+<i class="fa fa-list"></i>
+<input type="text" name="category" value="{{product.category}}" placeholder="Category">
+</div>
+
+<!-- Quantity -->
+
+<div class="input-group">
+<i class="fa fa-layer-group"></i>
+<input type="number" name="quantity" value="{{product.quantity}}" placeholder="Quantity">
+</div>
+
+<!-- Price -->
+
+<div class="input-group">
+<i class="fa fa-indian-rupee-sign"></i>
+<input type="number" step="0.01" name="price" value="{{product.price}}" placeholder="Price">
+</div>
+
+<!-- Upload New Image -->
+
+<input type="file" name="image" class="form-control mb-3" id="imageInput">
+
+<img id="previewImage" style="width:100%;display:none;border-radius:10px;margin-bottom:10px;">
+
+<button class="btn-update">
+<i class="fa fa-save"></i> Update Product
+</button>
+
+</form>
+
+</div>
+
+<script>
+
+/* Image Preview */
+
+const imageInput = document.getElementById("imageInput");
+const preview = document.getElementById("previewImage");
+
+imageInput.addEventListener("change", function(){
+
+const file = this.files[0];
+
+if(file){
+
+const reader = new FileReader();
+
+reader.onload = function(e){
+
+preview.src = e.target.result;
+
+preview.style.display="block";
+
+}
+
+reader.readAsDataURL(file);
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
