@@ -2,298 +2,342 @@
 
 {% block content %}
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
 <style>
+    .page-title {
+        color: white;
+        margin-bottom: 22px;
+    }
 
-body{
-background:linear-gradient(135deg,#1d2671,#c33764);
-min-height:100vh;
-}
+    .page-title h2 {
+        margin: 0;
+        font-weight: 700;
+    }
 
-/* Page Title */
+    .page-title p {
+        margin: 6px 0 0;
+        color: #cbd5e1;
+    }
 
-.page-title{
-color:white;
-font-weight:600;
-}
+    .action-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
 
-/* Top Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
 
-.top-buttons a{
-margin-right:10px;
-}
+    .btn-modern {
+        border: none;
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-weight: 600;
+        color: white;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.3s;
+    }
 
-/* Card */
+    .btn-primary-modern {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    }
 
-.glass-card{
-background:rgba(255,255,255,0.1);
-backdrop-filter:blur(15px);
-border-radius:15px;
-padding:20px;
-box-shadow:0 8px 30px rgba(0,0,0,0.3);
-color:white;
-margin-bottom:25px;
-}
+    .btn-success-modern {
+        background: linear-gradient(135deg, #059669, #10b981);
+    }
 
-/* Table */
+    .btn-info-modern {
+        background: linear-gradient(135deg, #0891b2, #06b6d4);
+    }
 
-.table-container{
-background:white;
-border-radius:12px;
-padding:20px;
-box-shadow:0 5px 20px rgba(0,0,0,0.2);
-}
+    .btn-modern:hover {
+        transform: translateY(-2px);
+        color: white;
+    }
 
-.table-hover tbody tr:hover{
-background:#f2f2f2;
-}
+    .filter-card,
+    .table-card {
+        background: #fff;
+        border-radius: 22px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        padding: 20px;
+    }
 
-/* Product Image */
+    .filter-card {
+        margin-bottom: 22px;
+    }
 
-.product-img{
-width:60px;
-height:60px;
-object-fit:cover;
-border-radius:8px;
-}
+    .filter-card .form-control,
+    .filter-card .form-select {
+        border-radius: 12px;
+        height: 46px;
+    }
 
-/* Buttons */
+    .filter-btn {
+        height: 46px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        font-weight: 600;
+        width: 100%;
+    }
 
-.btn-gradient{
-background:linear-gradient(45deg,#ff6a00,#ee0979);
-color:white;
-border:none;
-}
+    .table-card h5 {
+        font-weight: 700;
+        margin-bottom: 16px;
+        color: #111827;
+    }
 
-.btn-gradient:hover{
-opacity:0.9;
-}
+    .product-img {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+    }
 
-/* Low Stock */
+    .category-badge {
+        background: #e0e7ff;
+        color: #3730a3;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+    }
 
-.low-stock{
-background:#ff4d4d;
-color:white;
-padding:4px 8px;
-border-radius:5px;
-font-size:12px;
-}
+    .stock-low {
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+    }
 
-/* Pagination */
+    .stock-good {
+        background: #dcfce7;
+        color: #166534;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+    }
 
-.pagination .page-link{
-border-radius:8px;
-margin:3px;
-}
+    .table thead th {
+        background: #111827;
+        color: white;
+        border: none;
+    }
 
+    .action-icon {
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-decoration: none;
+        margin-right: 6px;
+    }
+
+    .edit-btn {
+        background: #f59e0b;
+    }
+
+    .delete-btn {
+        background: #ef4444;
+    }
+
+    .pagination .page-link {
+        border: none;
+        margin: 0 4px;
+        border-radius: 10px;
+        color: #111827;
+        font-weight: 600;
+    }
+
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+    }
 </style>
 
-<div class="container mt-5">
-
-<h2 class="page-title mb-4">
-<i class="fa fa-box"></i> Inventory Management
-</h2>
-
-<!-- Top Buttons -->
-
-<div class="top-buttons mb-4">
-
-<a href="/" class="btn btn-info">
-<i class="fa fa-chart-line"></i> Dashboard
-</a>
-
-<a href="/add/" class="btn btn-success">
-<i class="fa fa-plus"></i> Add Product
-</a>
-
-<a href="/export/" class="btn btn-gradient">
-<i class="fa fa-file-csv"></i> Export CSV
-</a>
-
+<div class="page-title">
+    <h2><i class="fa fa-box"></i> Product Inventory</h2>
+    <p>Manage products, categories, stock and pricing from one place.</p>
 </div>
 
-<!-- Search + Filter -->
-
-<div class="glass-card">
-
-<form method="GET">
-
-<div class="row">
-
-<div class="col-md-4">
-<input type="text" name="q" class="form-control" placeholder="Search Product">
+<div class="action-bar">
+    <div class="action-buttons">
+        <a href="/" class="btn-modern btn-info-modern">
+            <i class="fa fa-chart-line"></i> Dashboard
+        </a>
+        <a href="/add/" class="btn-modern btn-success-modern">
+            <i class="fa fa-plus"></i> Add Product
+        </a>
+        <a href="/export/" class="btn-modern btn-primary-modern">
+            <i class="fa fa-file-csv"></i> Export CSV
+        </a>
+    </div>
 </div>
 
-<div class="col-md-4">
+<div class="filter-card">
+    <form method="GET">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <input type="text" name="q" value="{{ request.GET.q }}" class="form-control"
+                    placeholder="Search product name">
+            </div>
 
-<select name="category" class="form-control">
+            <div class="col-md-4">
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if request.GET.category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-<option value="">All Categories</option>
-
-{% for cat in categories %}
-<option value="{{cat}}">{{cat}}</option>
-{% endfor %}
-
-</select>
-
+            <div class="col-md-3">
+                <button class="filter-btn">
+                    <i class="fa fa-magnifying-glass"></i> Filter
+                </button>
+            </div>
+        </div>
+    </form>
 </div>
 
-<div class="col-md-2">
+<div class="table-card">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h5 class="mb-0"><i class="fa fa-table"></i> Product List</h5>
+        <span class="text-muted">Total shown: {{ page_obj.paginator.count }}</span>
+    </div>
 
-<button class="btn btn-primary">
-<i class="fa fa-search"></i> Search
-</button>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
 
+            <tbody>
+                {% for product in page_obj %}
+                <tr>
+                    <td>
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}">
+                        {% else %}
+                        <div class="product-img d-flex align-items-center justify-content-center bg-light text-dark">
+                            <i class="fa fa-image"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ product.name }}</td>
+
+                    <td>
+                        <span class="category-badge">{{ product.category }}</span>
+                    </td>
+
+                    <td>
+                        {% if product.quantity < 5 %} <span class="stock-low">Low Stock ({{ product.quantity }})</span>
+                            {% else %}
+                            <span class="stock-good">{{ product.quantity }}</span>
+                            {% endif %}
+                    </td>
+
+                    <td>₹ {{ product.price }}</td>
+
+                    <td>
+                        {% if request.user.groups.all.0.name == "Admin" or request.user.groups.all.0.name == "Staff" %}
+                        <a href="/update/{{ product.id }}" class="action-icon edit-btn" title="Edit">
+                            <i class="fa fa-pen"></i>
+                        </a>
+                        {% endif %}
+
+
+                        {% if request.user.groups.all.0.name == "Admin" %}
+                        <button type="button" class="action-icon delete-btn border-0"
+                            onclick="confirmDelete('{{ product.id }}')" title="Delete">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No products found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                    href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+                    Previous
+                </a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <a class="page-link" href="javascript:void(0);">{{ page_obj.number }}</a>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                    href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">
+                    Next
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
 </div>
 
-</div>
+{% endblock %}
+{% block script %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-</form>
-
-</div>
-
-<!-- Product Table -->
-
-<div class="table-container">
-
-<table class="table table-hover align-middle">
-
-<thead class="table-dark">
-
-<tr>
-<th>Image</th>
-<th>Name</th>
-<th>Category</th>
-<th>Quantity</th>
-<th>Price</th>
-<th>Action</th>
-</tr>
-
-</thead>
-
-<tbody>
-
-{% for product in page_obj %}
-
-<tr>
-
-<td>
-
-{% if product.image %}
-<img src="{{product.image.url}}" class="product-img">
-{% endif %}
-
-</td>
-
-<td>{{product.name}}</td>
-
-<td>
-<span class="badge bg-secondary">
-{{product.category}}
-</span>
-</td>
-
-<td>
-
-{% if product.quantity < 5 %}
-
-<span class="low-stock">
-Low Stock ({{product.quantity}})
-</span>
-
-{% else %}
-
-{{product.quantity}}
-
-{% endif %}
-
-</td>
-
-<td>
-₹ {{product.price}}
-</td>
-
-<td>
-
-{% if request.user.groups.all.0.name == "Admin" or request.user.groups.all.0.name == "Staff" %}
-
-<a href="/update/{{product.id}}" class="btn btn-warning btn-sm">
-<i class="fa fa-pen"></i>
-</a>
-
-{% endif %}
-
-{% if request.user.groups.all.0.name == "Admin" %}
-
-<a href="/delete/{{product.id}}" class="btn btn-danger btn-sm">
-<i class="fa fa-trash"></i>
-</a>
-
-{% endif %}
-
-</td>
-
-</tr>
-
-{% endfor %}
-
-</tbody>
-
-</table>
-
-</div>
-
-<!-- Pagination -->
-
-<nav class="mt-4">
-
-<ul class="pagination justify-content-center">
-
-{% if page_obj.has_previous %}
-
-<li class="page-item">
-
-<a class="page-link"
-href="?page={{page_obj.previous_page_number}}">
-
-Previous
-
-</a>
-
-</li>
-
-{% endif %}
-
-<li class="page-item active">
-
-<a class="page-link">
-
-{{page_obj.number}}
-
-</a>
-
-</li>
-
-{% if page_obj.has_next %}
-
-<li class="page-item">
-
-<a class="page-link"
-href="?page={{page_obj.next_page_number}}">
-
-Next
-
-</a>
-
-</li>
-
-{% endif %}
-
-</ul>
-
-</nav>
-
-</div>
-
+<script>
+    function confirmDelete(id) {
+        Swal.fire({
+            title: "Delete Product?",
+            text: "This product will be permanently deleted.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#ef4444",
+            cancelButtonColor: "#6b7280",
+            confirmButtonText: "Yes, Delete",
+            cancelButtonText: "Cancel",
+            borderRadius: "18px"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = "/delete/" + id;
+            }
+        });
+    }
+</script>
 {% endblock %}

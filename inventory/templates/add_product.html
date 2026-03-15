@@ -2,208 +2,270 @@
 
 {% block content %}
 
-<!-- Google Icons -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
 <style>
+    .page-title{
+        color:white;
+        margin-bottom:22px;
+    }
 
-body{
-background: linear-gradient(135deg,#1d2671,#c33764);
-min-height:100vh;
-}
+    .page-title h2{
+        margin:0;
+        font-weight:700;
+    }
 
-/* Center Layout */
+    .page-title p{
+        margin:6px 0 0;
+        color:#cbd5e1;
+    }
 
-.main-container{
-display:flex;
-justify-content:center;
-align-items:center;
-min-height:90vh;
-}
+    .form-wrapper{
+        max-width:720px;
+        margin:auto;
+    }
 
-/* Glass Card */
+    .form-card{
+        background:rgba(255,255,255,0.12);
+        backdrop-filter:blur(16px);
+        -webkit-backdrop-filter:blur(16px);
+        border:1px solid rgba(255,255,255,0.12);
+        border-radius:24px;
+        padding:28px;
+        box-shadow:0 12px 30px rgba(0,0,0,0.18);
+    }
 
-.glass-card{
-width:450px;
-padding:35px;
-border-radius:20px;
-background: rgba(255,255,255,0.1);
-backdrop-filter: blur(15px);
-box-shadow:0 8px 32px rgba(0,0,0,0.3);
-color:white;
-}
+    .section-title{
+        color:white;
+        font-weight:700;
+        margin-bottom:20px;
+    }
 
-/* Title */
+    .input-label{
+        color:#e2e8f0;
+        font-weight:600;
+        margin-bottom:8px;
+        display:block;
+    }
 
-.glass-card h2{
-text-align:center;
-margin-bottom:25px;
-font-weight:600;
-}
+    .input-group-custom{
+        position:relative;
+        margin-bottom:18px;
+    }
 
-/* Input Group */
+    .input-group-custom i{
+        position:absolute;
+        top:50%;
+        left:16px;
+        transform:translateY(-50%);
+        color:#cbd5e1;
+        font-size:15px;
+        z-index:2;
+    }
 
-.input-group{
-position:relative;
-margin-bottom:20px;
-}
+    .input-group-custom input{
+        width:100%;
+        height:52px;
+        border:none;
+        outline:none;
+        border-radius:14px;
+        background:rgba(255,255,255,0.14);
+        color:white;
+        padding:0 16px 0 46px;
+        transition:0.3s;
+    }
 
-/* Icons */
+    .input-group-custom input::placeholder{
+        color:#cbd5e1;
+    }
 
-.input-group i{
-position:absolute;
-top:50%;
-left:12px;
-transform:translateY(-50%);
-color:#fff;
-font-size:16px;
-}
+    .input-group-custom input:focus{
+        background:rgba(255,255,255,0.18);
+        box-shadow:0 0 0 3px rgba(99,102,241,0.25);
+    }
 
-/* Inputs */
+    .file-box{
+        background:rgba(255,255,255,0.14);
+        border:2px dashed rgba(255,255,255,0.25);
+        border-radius:18px;
+        padding:20px;
+        text-align:center;
+        color:#e2e8f0;
+        transition:0.3s;
+    }
 
-.input-group input{
-width:100%;
-padding:12px 12px 12px 40px;
-border:none;
-border-radius:10px;
-background:rgba(255,255,255,0.2);
-color:white;
-outline:none;
-transition:0.3s;
-}
+    .file-box:hover{
+        background:rgba(255,255,255,0.18);
+    }
 
-/* Placeholder */
+    .file-box input{
+        display:none;
+    }
 
-.input-group input::placeholder{
-color:#eee;
-}
+    .upload-btn-label{
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+        padding:12px 18px;
+        border-radius:12px;
+        background:linear-gradient(135deg,#6366f1,#8b5cf6);
+        color:white;
+        font-weight:600;
+        cursor:pointer;
+        margin-top:10px;
+    }
 
-/* Animated Focus */
+    .preview-box{
+        margin-top:18px;
+        display:none;
+    }
 
-.input-group input:focus{
-background:rgba(255,255,255,0.3);
-box-shadow:0 0 10px rgba(255,255,255,0.5);
-}
+    .preview-box img{
+        width:140px;
+        height:140px;
+        object-fit:cover;
+        border-radius:18px;
+        box-shadow:0 10px 20px rgba(0,0,0,0.18);
+        border:3px solid rgba(255,255,255,0.2);
+    }
 
-/* File Input */
+    .form-actions{
+        display:flex;
+        gap:12px;
+        flex-wrap:wrap;
+        margin-top:22px;
+    }
 
-.file-input{
-background:rgba(255,255,255,0.2);
-padding:10px;
-border-radius:10px;
-}
+    .btn-modern{
+        border:none;
+        border-radius:14px;
+        padding:12px 20px;
+        font-weight:700;
+        text-decoration:none;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:10px;
+        transition:0.3s;
+    }
 
-/* Image Preview */
+    .btn-modern:hover{
+        transform:translateY(-2px);
+    }
 
-.preview{
-width:100%;
-margin-top:10px;
-display:none;
-border-radius:10px;
-}
+    .btn-submit{
+        background:linear-gradient(135deg,#10b981,#059669);
+        color:white;
+    }
 
-/* Gradient Button */
+    .btn-cancel{
+        background:rgba(255,255,255,0.14);
+        color:white;
+        border:1px solid rgba(255,255,255,0.16);
+    }
 
-.btn-add{
-width:100%;
-padding:12px;
-border:none;
-border-radius:10px;
-font-weight:600;
-background: linear-gradient(45deg,#ff6a00,#ee0979);
-color:white;
-transition:0.3s;
-}
+    @media(max-width:576px){
+        .form-card{
+            padding:18px;
+        }
 
-/* Button Hover */
+        .form-actions{
+            flex-direction:column;
+        }
 
-.btn-add:hover{
-transform:scale(1.05);
-box-shadow:0 5px 20px rgba(0,0,0,0.4);
-}
-
+        .btn-modern{
+            width:100%;
+        }
+    }
 </style>
 
-<div class="container main-container">
-
-<div class="glass-card">
-
-<h2><i class="fa fa-box"></i> Add Product</h2>
-
-<form method="POST" enctype="multipart/form-data">
-
-{% csrf_token %}
-
-<!-- Product Name -->
-
-<div class="input-group">
-<i class="fa fa-tag"></i>
-<input type="text" name="name" placeholder="Product Name" required>
+<div class="page-title">
+    <h2><i class="fa fa-plus-circle"></i> Add New Product</h2>
+    <p>Create a new inventory item with details, stock and product image.</p>
 </div>
 
-<!-- Category -->
+<div class="form-wrapper">
+    <div class="form-card">
+        <h4 class="section-title">Product Information</h4>
 
-<div class="input-group">
-<i class="fa fa-list"></i>
-<input type="text" name="category" placeholder="Category" required>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label class="input-label">Product Name</label>
+            <div class="input-group-custom">
+                <i class="fa fa-tag"></i>
+                <input type="text" name="name" placeholder="Enter product name" required>
+            </div>
+
+            <label class="input-label">Category</label>
+            <div class="input-group-custom">
+                <i class="fa fa-layer-group"></i>
+                <input type="text" name="category" placeholder="Enter category" required>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="input-label">Quantity</label>
+                    <div class="input-group-custom">
+                        <i class="fa fa-boxes-stacked"></i>
+                        <input type="number" name="quantity" placeholder="Enter quantity" required>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="input-label">Price</label>
+                    <div class="input-group-custom">
+                        <i class="fa fa-indian-rupee-sign"></i>
+                        <input type="number" step="0.01" name="price" placeholder="Enter price" required>
+                    </div>
+                </div>
+            </div>
+
+            <label class="input-label">Product Image</label>
+            <div class="file-box">
+                <div><i class="fa fa-cloud-arrow-up fa-2x"></i></div>
+                <p class="mb-2 mt-2">Upload product image</p>
+                <label for="imageInput" class="upload-btn-label">
+                    <i class="fa fa-image"></i> Choose Image
+                </label>
+                <input type="file" name="image" id="imageInput" accept="image/*">
+
+                <div class="preview-box" id="previewBox">
+                    <img id="previewImage" src="" alt="Preview">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-modern btn-submit">
+                    <i class="fa fa-floppy-disk"></i> Add Product
+                </button>
+
+                <a href="/products/" class="btn-modern btn-cancel">
+                    <i class="fa fa-arrow-left"></i> Back to Products
+                </a>
+            </div>
+        </form>
+    </div>
 </div>
 
-<!-- Quantity -->
+{% endblock %}
 
-<div class="input-group">
-<i class="fa fa-layer-group"></i>
-<input type="number" name="quantity" placeholder="Quantity" required>
-</div>
-
-<!-- Price -->
-
-<div class="input-group">
-<i class="fa fa-indian-rupee-sign"></i>
-<input type="number" step="0.01" name="price" placeholder="Price" required>
-</div>
-
-<!-- Image Upload -->
-
-<div class="mb-3">
-<label>Upload Image</label>
-<input type="file" name="image" class="form-control file-input" id="imageInput">
-<img id="previewImage" class="preview">
-</div>
-
-<button type="submit" class="btn-add">
-<i class="fa fa-plus"></i> Add Product
-</button>
-
-</form>
-
-</div>
-
-</div>
-
+{% block script %}
 <script>
+    const imageInput = document.getElementById("imageInput");
+    const previewImage = document.getElementById("previewImage");
+    const previewBox = document.getElementById("previewBox");
 
-/* Image Preview Script */
-
-const imageInput = document.getElementById("imageInput");
-const previewImage = document.getElementById("previewImage");
-
-imageInput.addEventListener("change", function(){
-
-const file = this.files[0];
-
-if(file){
-const reader = new FileReader();
-
-reader.onload = function(e){
-previewImage.src = e.target.result;
-previewImage.style.display = "block";
-}
-
-reader.readAsDataURL(file);
-}
-
-});
-
+    if(imageInput){
+        imageInput.addEventListener("change", function(){
+            const file = this.files[0];
+            if(file){
+                const reader = new FileReader();
+                reader.onload = function(e){
+                    previewImage.src = e.target.result;
+                    previewBox.style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
 </script>
-
 {% endblock %}

@@ -1,91 +1,158 @@
-from django.shortcuts import render, redirect
-from .models import Product
-import csv
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
-
-
+from django.core.paginator import Paginator
+from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-
+from django.contrib.auth.models import User, Group
 from django.db.models import Sum
-
-import json
-
-
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+import csv
+import json
+
+from .models import Product
 from .serializers import ProductSerializer
 
-from django.db.models import Count
 
-from django.core.paginator import Paginator
+# =========================
+# Role Helper Functions
+# =========================
 
 def is_admin(user):
     return user.groups.filter(name='Admin').exists()
 
-def is_staff(user):
+def is_staff_member(user):
     return user.groups.filter(name='Staff').exists()
 
 def is_employee(user):
     return user.groups.filter(name='Employee').exists()
 
-@login_required
-def add_product(request):
 
-    if not (is_admin(request.user) or is_staff(request.user)):
+# =========================
+# Auth Views
+# =========================
+
+def user_login(request):
+    if request.user.is_authenticated:
         return redirect('dashboard')
-    
-@login_required
-def delete_product(request, id):
 
-    if not is_admin(request.user):
-        return redirect('product_list')
-@api_view(['GET'])
-def api_products(request):
+    if request.method == "POST":
+        username = request.POST.get('username')
+        password = request.POST.get('password')
 
-    products = Product.objects.all()
-    serializer = ProductSerializer(products, many=True)
+        user = authenticate(request, username=username, password=password)
 
-    return Response(serializer.data)
+        if user is not None:
+            login(request, user)
+            messages.success(request, "Login successful!")
+            return redirect('dashboard')
+        else:
+            messages.error(request, "Invalid username or password.")
 
-@api_view(['POST'])
-def api_add_product(request):
-
-    serializer = ProductSerializer(data=request.data)
-
-    if serializer.is_valid():
-        serializer.save()
-
-    return Response(serializer.data)
-
-@api_view(['PUT'])
-def api_update_product(request, id):
-
-    product = Product.objects.get(id=id)
-    serializer = ProductSerializer(product, data=request.data)
-
-    if serializer.is_valid():
-        serializer.save()
-
-    return Response(serializer.data)
-
-@api_view(['DELETE'])
-def api_delete_product(request, id):
-
-    product = Product.objects.get(id=id)
-    product.delete()
-
-    return Response({"message": "Deleted"})
+    return render(request, 'login.html')
 
 
-# List products
-@login_required
+@login_required(login_url='login')
+def user_logout(request):
+    logout(request)
+    messages.success(request, "Logged out successfully.")
+    return redirect('login')
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+
+    if request.method == "POST":
+        username = request.POST.get("username")
+        email = request.POST.get("email")
+        password = request.POST.get("password")
+        confirm_password = request.POST.get("confirm_password")
+        role = request.POST.get("role")
+
+        if password != confirm_password:
+            messages.error(request, "Passwords do not match.")
+            return redirect("register")
+
+        if User.objects.filter(username=username).exists():
+            messages.error(request, "Username already exists.")
+            return redirect("register")
+
+        if User.objects.filter(email=email).exists():
+            messages.error(request, "Email already exists.")
+            return redirect("register")
+
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password
+        )
+
+        if role in ["Admin", "Staff", "Employee"]:
+            group, created = Group.objects.get_or_create(name=role)
+            user.groups.add(group)
+
+        messages.success(request, "Registration successful. Please login.")
+        return redirect("login")
+
+    return render(request, "register.html")
+
+
+# =========================
+# Dashboard
+# =========================
+
+@login_required(login_url='login')
+def dashboard(request):
+    all_products = Product.objects.all().order_by('-id')
+    products = all_products[:5]
+
+    total_products = all_products.count()
+    total_categories = all_products.values('category').distinct().count()
+    total_stock = all_products.aggregate(Sum('quantity'))['quantity__sum'] or 0
+    inventory_value = sum((p.price or 0) * (p.quantity or 0) for p in all_products)
+
+    chart_products = all_products[:8]
+    chart_labels = [p.name for p in chart_products]
+    chart_data = [p.quantity for p in chart_products]
+
+    category_counts = {}
+    for product in all_products:
+        category_name = product.category if product.category else "Uncategorized"
+        category_counts[category_name] = category_counts.get(category_name, 0) + 1
+
+    category_labels = list(category_counts.keys())
+    category_data = list(category_counts.values())
+
+    low_stock_products = all_products.filter(quantity__lt=5)[:5]
+
+    context = {
+        "products": products,
+        "total_products": total_products,
+        "total_categories": total_categories,
+        "total_stock": total_stock,
+        "inventory_value": inventory_value,
+        "chart_labels": json.dumps(chart_labels),
+        "chart_data": json.dumps(chart_data),
+        "category_labels": json.dumps(category_labels),
+        "category_data": json.dumps(category_data),
+        "low_stock_products": low_stock_products,
+    }
+
+    return render(request, "dashboard.html", context)
+
+
+# =========================
+# Product Views
+# =========================
+
+@login_required(login_url='login')
 def product_list(request):
-
     query = request.GET.get('q')
     category = request.GET.get('category')
 
-    products = Product.objects.all()
+    products = Product.objects.all().order_by('-id')
 
     if query:
         products = products.filter(name__icontains=query)
@@ -93,10 +160,8 @@ def product_list(request):
     if category:
         products = products.filter(category=category)
 
-    paginator = Paginator(products, 5)   # 5 products per page
-
+    paginator = Paginator(products, 5)
     page_number = request.GET.get('page')
-
     page_obj = paginator.get_page(page_number)
 
     categories = Product.objects.values_list('category', flat=True).distinct()
@@ -107,17 +172,20 @@ def product_list(request):
     }
 
     return render(request, 'product_list.html', context)
-# Add product
-@login_required
+
+
+@login_required(login_url='login')
 def add_product(request):
+    if not (is_admin(request.user) or is_staff_member(request.user)):
+        messages.error(request, "You do not have permission to add products.")
+        return redirect('dashboard')
 
     if request.method == "POST":
-
-        name = request.POST['name']
-        category = request.POST['category']
-        quantity = request.POST['quantity']
-        price = request.POST['price']
-        image = request.FILES.get('image')
+        name = request.POST.get("name")
+        category = request.POST.get("category")
+        quantity = request.POST.get("quantity")
+        price = request.POST.get("price")
+        image = request.FILES.get("image")
 
         Product.objects.create(
             name=name,
@@ -127,103 +195,58 @@ def add_product(request):
             image=image
         )
 
+        messages.success(request, "Product added successfully.")
+        return redirect("product_list")
+
+    return render(request, "add_product.html")
+
+
+@login_required(login_url='login')
+def update_product(request, id):
+    if not (is_admin(request.user) or is_staff_member(request.user)):
+        messages.error(request, "You do not have permission to update products.")
         return redirect('product_list')
 
-    return render(request, 'add_product.html')
-
-
-# Update product
-@login_required
-def update_product(request, id):
-
-    product = Product.objects.get(id=id)
+    product = get_object_or_404(Product, id=id)
 
     if request.method == "POST":
+        product.name = request.POST.get("name")
+        product.category = request.POST.get("category")
+        product.quantity = request.POST.get("quantity")
+        product.price = request.POST.get("price")
 
-        product.name = request.POST['name']
-        product.category = request.POST['category']
-        product.quantity = request.POST['quantity']
-        product.price = request.POST['price']
-
-        if request.FILES.get('image'):
-            product.image = request.FILES.get('image')
+        if request.FILES.get("image"):
+            product.image = request.FILES.get("image")
 
         product.save()
+        messages.success(request, "Product updated successfully.")
+        return redirect("product_list")
 
+    return render(request, "update_product.html", {"product": product})
+
+
+@login_required(login_url='login')
+def delete_product(request, id):
+    if not is_admin(request.user):
+        messages.error(request, "Only Admin can delete products.")
         return redirect('product_list')
 
-    return render(request, 'update_product.html', {'product': product})
-
-# Delete product
-@login_required
-def delete_product(request, id):
-
-    product = Product.objects.get(id=id)
+    product = get_object_or_404(Product, id=id)
     product.delete()
-
-    return redirect('product_list')
-
-@login_required
-def dashboard(request):
-
-    products = Product.objects.all()
-
-    total_products = products.count()
-
-    total_categories = products.values('category').distinct().count()
-
-    total_stock = sum(p.quantity for p in products)
-
-    inventory_value = sum(p.quantity * p.price for p in products)
+    messages.success(request, "Product deleted successfully.")
+    return redirect("product_list")
 
 
-    # Chart Data
-
-    chart_labels = []
-    chart_data = []
-
-    for p in products:
-        chart_labels.append(p.name)
-        chart_data.append(p.quantity)
-
-
-    # Category Chart
-
-    category_labels = []
-    category_data = []
-
-    categories = products.values('category').distinct()
-
-    for c in categories:
-        category_labels.append(c['category'])
-        count = products.filter(category=c['category']).count()
-        category_data.append(count)
-
-
-    context = {
-        "products": products,
-        "total_products": total_products,
-        "total_categories": total_categories,
-        "total_stock": total_stock,
-        "inventory_value": inventory_value,
-
-        "chart_labels": json.dumps(chart_labels),
-        "chart_data": json.dumps(chart_data),
-
-        "category_labels": json.dumps(category_labels),
-        "category_data": json.dumps(category_data),
-    }
-
-    return render(request,'dashboard.html',context)
-
-
+@login_required(login_url='login')
 def export_csv(request):
+    if not (is_admin(request.user) or is_staff_member(request.user)):
+        messages.error(request, "You do not have permission to export data.")
+        return redirect('dashboard')
 
     response = HttpResponse(content_type='text/csv')
     response['Content-Disposition'] = 'attachment; filename="products.csv"'
 
     writer = csv.writer(response)
-
     writer.writerow(['Name', 'Category', 'Quantity', 'Price'])
 
     products = Product.objects.all()
@@ -233,23 +256,51 @@ def export_csv(request):
 
     return response
 
-def user_login(request):
 
+# =========================
+# API Views
+# =========================
+
+@api_view(['GET'])
+def api_products(request):
+    products = Product.objects.all()
+    serializer = ProductSerializer(products, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['POST'])
+def api_add_product(request):
+    serializer = ProductSerializer(data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=201)
+
+    return Response(serializer.errors, status=400)
+
+
+@api_view(['PUT'])
+def api_update_product(request, id):
+    product = get_object_or_404(Product, id=id)
+    serializer = ProductSerializer(product, data=request.data)
+
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+
+    return Response(serializer.errors, status=400)
+
+
+@api_view(['DELETE'])
+def api_delete_product(request, id):
+    product = get_object_or_404(Product, id=id)
+    product.delete()
+    return Response({"message": "Deleted successfully"}, status=200)
+
+def forgot_password_view(request):
     if request.method == "POST":
+        email = request.POST.get("email")
+        messages.success(request, f"Password reset link request received for {email}.")
+        return redirect("login")
 
-        username = request.POST['username']
-        password = request.POST['password']
-
-        user = authenticate(request, username=username, password=password)
-
-        if user is not None:
-            login(request, user)
-            return redirect('dashboard')
-
-    return render(request, 'login.html')
-
-def user_logout(request):
-
-    logout(request)
-    return redirect('login')
-
+    return render(request, "forgot_password.html")

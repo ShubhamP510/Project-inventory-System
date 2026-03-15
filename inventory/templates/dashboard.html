@@ -2,313 +2,423 @@
 
 {% block content %}
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
 <style>
-    body {
-        background: linear-gradient(135deg, #1d2671, #c33764);
-        min-height: 100vh;
+    .page-title{
+        color:white;
+        margin-bottom:24px;
     }
 
-    /* Dashboard Title */
-
-    .dashboard-title {
-        color: white;
-        font-weight: 600;
-        margin-bottom: 30px;
+    .page-title h2{
+        font-weight:700;
+        margin:0;
     }
 
-    /* Stat Cards */
-
-    .stat-card {
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(15px);
-        border-radius: 15px;
-        padding: 25px;
-        color: white;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-        transition: 0.3s;
+    .page-title p{
+        color:#cbd5e1;
+        margin:6px 0 0;
     }
 
-    .stat-card:hover {
-        transform: translateY(-5px);
+    .stats-card{
+        position:relative;
+        overflow:hidden;
+        border-radius:22px;
+        padding:22px;
+        color:white;
+        box-shadow:0 12px 30px rgba(0,0,0,0.18);
+        transition:0.3s;
+        height:100%;
     }
 
-    .stat-card i {
-        font-size: 30px;
-        margin-bottom: 10px;
+    .stats-card:hover{
+        transform:translateY(-6px);
     }
 
-    /* Chart Cards */
-
-    .chart-card {
-        background: white;
-        padding: 25px;
-        border-radius: 15px;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-        margin-bottom: 20px;
+    .stats-card::before{
+        content:"";
+        position:absolute;
+        right:-18px;
+        top:-18px;
+        width:90px;
+        height:90px;
+        background:rgba(255,255,255,0.12);
+        border-radius:50%;
     }
 
-    /* Table */
+    .card1{background:linear-gradient(135deg,#4f46e5,#7c3aed);}
+    .card2{background:linear-gradient(135deg,#059669,#10b981);}
+    .card3{background:linear-gradient(135deg,#d97706,#f59e0b);}
+    .card4{background:linear-gradient(135deg,#dc2626,#ef4444);}
 
-    .table-container {
-        background: white;
-        border-radius: 15px;
-        padding: 20px;
-        margin-top: 30px;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    .stats-top{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:16px;
+    }
+
+    .stats-icon{
+        width:52px;
+        height:52px;
+        border-radius:14px;
+        background:rgba(255,255,255,0.15);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:22px;
+    }
+
+    .stats-card p{
+        margin:0;
+        opacity:0.9;
+    }
+
+    .stats-card h3{
+        margin:4px 0 0;
+        font-weight:700;
+    }
+
+    .chart-card,
+    .table-card,
+    .widget-card{
+        background:#fff;
+        border-radius:22px;
+        box-shadow:0 10px 25px rgba(0,0,0,0.12);
+        padding:20px;
+        height:100%;
+    }
+
+    .chart-card h5,
+    .table-card h5,
+    .widget-card h5{
+        font-weight:700;
+        margin-bottom:16px;
+        color:#111827;
+    }
+
+    .chart-box{
+        position:relative;
+        height:320px;
+    }
+
+    .product-thumb{
+        width:52px;
+        height:52px;
+        object-fit:cover;
+        border-radius:12px;
+        box-shadow:0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .stock-badge{
+        padding:6px 12px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:600;
+        display:inline-block;
+    }
+
+    .stock-low{
+        background:#fee2e2;
+        color:#b91c1c;
+    }
+
+    .stock-good{
+        background:#dcfce7;
+        color:#166534;
+    }
+
+    .low-stock-item{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        padding:12px 0;
+        border-bottom:1px solid #e5e7eb;
+    }
+
+    .low-stock-item:last-child{
+        border-bottom:none;
+    }
+
+    .section-gap{
+        margin-top:24px;
     }
 </style>
 
-<div class="container mt-5">
+<div class="page-title">
+    <h2><i class="fa fa-chart-pie"></i> Inventory Dashboard</h2>
+    <p>Overview of stock, categories, recent products and inventory value.</p>
+</div>
 
-    <h2 class="dashboard-title">
-        <i class="fa fa-chart-line"></i> Inventory Dashboard
-    </h2>
-
-    <div class="row g-4">
-
-        <div class="col-md-3">
-            <div class="stat-card text-center">
-                <i class="fa fa-box"></i>
-                <h4>{{ total_products }}</h4>
-                <p>Total Products</p>
+<div class="row g-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="stats-card card1">
+            <div class="stats-top">
+                <div>
+                    <p>Total Products</p>
+                    <h3>{{ total_products }}</h3>
+                </div>
+                <div class="stats-icon">
+                    <i class="fa fa-box"></i>
+                </div>
             </div>
+            <small>Products currently stored</small>
         </div>
-
-        <div class="col-md-3">
-            <div class="stat-card text-center">
-                <i class="fa fa-list"></i>
-                <h4>{{ total_categories }}</h4>
-                <p>Categories</p>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="stat-card text-center">
-                <i class="fa fa-layer-group"></i>
-                <h4>{{ total_stock }}</h4>
-                <p>Total Stock</p>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="stat-card text-center">
-                <i class="fa fa-indian-rupee-sign"></i>
-                <h4>₹ {{ inventory_value }}</h4>
-                <p>Total Value</p>
-            </div>
-        </div>
-
     </div>
 
-    <!-- Charts -->
+    <div class="col-md-6 col-xl-3">
+        <div class="stats-card card2">
+            <div class="stats-top">
+                <div>
+                    <p>Total Stock</p>
+                    <h3>{{ total_stock }}</h3>
+                </div>
+                <div class="stats-icon">
+                    <i class="fa fa-layer-group"></i>
+                </div>
+            </div>
+            <small>Total available quantity</small>
+        </div>
+    </div>
 
-    <div class="row mt-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="stats-card card3">
+            <div class="stats-top">
+                <div>
+                    <p>Categories</p>
+                    <h3>{{ total_categories }}</h3>
+                </div>
+                <div class="stats-icon">
+                    <i class="fa fa-list"></i>
+                </div>
+            </div>
+            <small>Distinct product categories</small>
+        </div>
+    </div>
 
-        <div class="col-md-6">
+    <div class="col-md-6 col-xl-3">
+        <div class="stats-card card4">
+            <div class="stats-top">
+                <div>
+                    <p>Inventory Value</p>
+                    <h3>₹ {{ inventory_value }}</h3>
+                </div>
+                <div class="stats-icon">
+                    <i class="fa fa-indian-rupee-sign"></i>
+                </div>
+            </div>
+            <small>Total stock value</small>
+        </div>
+    </div>
+</div>
 
-            <div class="chart-card">
-
-                <h5>Stock Quantity</h5>
-
+<div class="row g-4 section-gap">
+    <div class="col-lg-8">
+        <div class="chart-card">
+            <h5><i class="fa fa-chart-column"></i> Stock Quantity Overview</h5>
+            <div class="chart-box">
                 <canvas id="stockChart"></canvas>
-
             </div>
-
         </div>
+    </div>
 
-        <div class="col-md-6">
-
-            <div class="chart-card">
-
-                <h5>Category Distribution</h5>
-
+    <div class="col-lg-4">
+        <div class="chart-card">
+            <h5><i class="fa fa-chart-pie"></i> Category Distribution</h5>
+            <div class="chart-box">
                 <canvas id="categoryChart"></canvas>
-
             </div>
-
         </div>
-
     </div>
+</div>
 
-    <div class="row">
-
-        <div class="col-md-12">
-
-            <div class="chart-card">
-
-                <h5>Inventory Stock Trend</h5>
-
+<div class="row g-4 section-gap">
+    <div class="col-lg-8">
+        <div class="chart-card">
+            <h5><i class="fa fa-chart-line"></i> Inventory Trend</h5>
+            <div class="chart-box">
                 <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
 
+    <div class="col-lg-4">
+        <div class="widget-card">
+            <h5><i class="fa fa-triangle-exclamation"></i> Low Stock Alerts</h5>
+
+            {% for product in low_stock_products %}
+                <div class="low-stock-item">
+                    <div>
+                        <strong>{{ product.name }}</strong><br>
+                        <small class="text-muted">{{ product.category }}</small>
+                    </div>
+                    <span class="stock-badge stock-low">{{ product.quantity }} left</span>
+                </div>
+            {% empty %}
+                <p class="mb-0 text-success fw-semibold">No low stock products.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row section-gap">
+    <div class="col-12">
+        <div class="table-card">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h5 class="mb-0"><i class="fa fa-clock-rotate-left"></i> Recent Products</h5>
+                <a href="/products/" class="btn btn-dark btn-sm">View All</a>
             </div>
 
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" class="product-thumb" alt="{{ product.name }}">
+                                {% else %}
+                                    <div class="product-thumb d-flex align-items-center justify-content-center bg-light text-dark">
+                                        <i class="fa fa-image"></i>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ product.name }}</td>
+                            <td>{{ product.category }}</td>
+                            <td>
+                                {% if product.quantity < 5 %}
+                                    <span class="stock-badge stock-low">Low ({{ product.quantity }})</span>
+                                {% else %}
+                                    <span class="stock-badge stock-good">{{ product.quantity }}</span>
+                                {% endif %}
+                            </td>
+                            <td>₹ {{ product.price }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">No products found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
-
     </div>
-
-    <!-- Product Table -->
-
-    <div class="table-container">
-
-        <h4 class="mb-3">Recent Products</h4>
-
-        <table class="table table-striped">
-
-            <thead>
-
-                <tr>
-
-                    <th>Image</th>
-                    <th>Name</th>
-                    <th>Category</th>
-                    <th>Quantity</th>
-                    <th>Price</th>
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                {% for product in products %}
-
-                <tr>
-
-                    <td>
-
-                        {% if product.image %}
-                        <img src="{{ product.image.url }}" width="50" height="50" style="border-radius:6px;">
-                        {% endif %}
-
-                    </td>
-
-                    <td>{{ product.name }}</td>
-                    <td>{{ product.category }}</td>
-                    <td>{{ product.quantity }}</td>
-                    <td>₹ {{ product.price }}</td>
-
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
 </div>
 
 {% endblock %}
 
-
-
 {% block script %}
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
+document.addEventListener("DOMContentLoaded", function () {
 
-    document.addEventListener("DOMContentLoaded", function () {
+    const stockCanvas = document.getElementById("stockChart");
+    if (stockCanvas) {
+        const stockCtx = stockCanvas.getContext("2d");
+        const gradientBar = stockCtx.createLinearGradient(0, 0, 0, 400);
+        gradientBar.addColorStop(0, "#6366f1");
+        gradientBar.addColorStop(1, "#8b5cf6");
 
-        /* Bar Chart */
-
-        const stockCtx = document.getElementById("stockChart");
-
-        if (stockCtx) {
-
-            new Chart(stockCtx, {
-
-                type: "bar",
-
-                data: {
-                    labels: {{ chart_labels| safe }
-    },
-        datasets: [{
-            label: "Stock",
-            data: {{ chart_data| safe }},
-        backgroundColor: "#6366f1",
-        borderRadius: 10
-}]
-},
-
-        options: {
-        responsive: true,
-        plugins: { legend: { display: false } }
-    }
-
-});
-
-}
-
-    /* Doughnut Chart */
-
-    const categoryCtx = document.getElementById("categoryChart");
-
-    if (categoryCtx) {
-
-        new Chart(categoryCtx, {
-
-            type: "doughnut",
-
+        new Chart(stockCtx, {
+            type: "bar",
             data: {
-                labels: {{ category_labels| safe }},
-    datasets: [{
-        data: {{ category_data| safe }},
-        backgroundColor: [
-        "#6366f1",
-        "#10b981",
-        "#f59e0b",
-        "#ef4444",
-        "#3b82f6"
-    ]
-}]
-},
-
-    options: {
-        cutout: "65%",
-            plugins: { legend: { position: "bottom" } }
+                labels: {{ chart_labels|safe }},
+                datasets: [{
+                    label: "Stock Quantity",
+                    data: {{ chart_data|safe }},
+                    backgroundColor: gradientBar,
+                    borderRadius: 12,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
     }
 
-});
+    const categoryCanvas = document.getElementById("categoryChart");
+    if (categoryCanvas) {
+        new Chart(categoryCanvas, {
+            type: "doughnut",
+            data: {
+                labels: {{ category_labels|safe }},
+                datasets: [{
+                    data: {{ category_data|safe }},
+                    backgroundColor: [
+                        "#6366f1",
+                        "#10b981",
+                        "#f59e0b",
+                        "#ef4444",
+                        "#06b6d4",
+                        "#8b5cf6"
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "65%",
+                plugins: {
+                    legend: { position: "bottom" }
+                }
+            }
+        });
+    }
 
-}
-
-    /* Line Chart */
-
-    const trendCtx = document.getElementById("trendChart");
-
-    if (trendCtx) {
+    const trendCanvas = document.getElementById("trendChart");
+    if (trendCanvas) {
+        const trendCtx = trendCanvas.getContext("2d");
+        const gradientLine = trendCtx.createLinearGradient(0, 0, 0, 400);
+        gradientLine.addColorStop(0, "rgba(99,102,241,0.35)");
+        gradientLine.addColorStop(1, "rgba(99,102,241,0.02)");
 
         new Chart(trendCtx, {
-
             type: "line",
-
             data: {
-                labels: {{ chart_labels| safe }},
-    datasets: [{
-        label: "Stock Trend",
-        data: {{ chart_data| safe }},
-        borderColor: "#6366f1",
-        backgroundColor: "rgba(99,102,241,0.2)",
-        fill: true,
-        tension: 0.4
-}]
-},
-
-    options: {
-        responsive: true,
-            plugins: { legend: { display: false } }
+                labels: {{ chart_labels|safe }},
+                datasets: [{
+                    label: "Stock Trend",
+                    data: {{ chart_data|safe }},
+                    borderColor: "#6366f1",
+                    backgroundColor: gradientLine,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: "#4f46e5"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
     }
-
 });
-
-}
-
-});
-
 </script>
-
 {% endblock %}
