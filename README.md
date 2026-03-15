@@ -74,7 +74,7 @@ inventory_project/
 └── README.md
 ⚙️ Installation
 1️⃣ Clone the Repository
-git clone https://github.com/yourusername/inventory-management-system.git
+git clone https://github.com/ShubhamP510/Project-inventory-System.git
 2️⃣ Navigate to Project Folder
 cd inventory-management-system
 3️⃣ Create Virtual Environment
